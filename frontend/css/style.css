@@ -1,0 +1,595 @@
+/* ==========================================================
+   FASTFOOD — design tokens
+   Palette e tipografia definite nel piano di design condiviso.
+   Bootstrap gestisce il layout/grid, qui sovrascriviamo solo
+   l'identità visiva (colori, font, componenti custom).
+   ========================================================== */
+
+:root {
+    --ff-bg: #1C1B19;          /* sfondo carbone caldo */
+    --ff-surface: #262421;     /* card, contenitori */
+    --ff-surface-alt: #333029; /* placeholder immagini */
+    --ff-text: #F5F1EA;        /* testo su sfondo scuro */
+    --ff-text-muted: #A79E92;  /* testo secondario */
+    --ff-accent: #E63928;      /* peperoncino: CTA, urgenza */
+    --ff-accent-hover: #C92E1F;
+    --ff-secondary: #F2A93B;   /* senape: badge, evidenze */
+    --ff-success: #4C7A3D;     /* verde erba: disponibilità */
+    --ff-paper: #F5F1EA;       /* colore scontrino */
+    --ff-radius: 9px;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    background-color: var(--ff-bg);
+    color: var(--ff-text);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+#ff-footer {
+    margin-top: auto;
+}
+
+.ff-display {
+    font-family: 'Archivo Black', sans-serif;
+}
+
+.ff-mono {
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+.ff-handwritten {
+    font-family: 'Permanent Marker', cursive;
+    color: var(--ff-secondary);
+}
+
+/* ---------- Navbar ---------- */
+.ff-navbar {
+    background-color: var(--ff-bg);
+    border-bottom: 1px solid rgba(245, 241, 234, 0.08);
+    padding: 14px 0;
+}
+
+.ff-navbar .ff-logo {
+    font-size: 18px;
+    color: var(--ff-text);
+    text-decoration: none;
+}
+
+.ff-navbar a {
+    color: var(--ff-text-muted);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.ff-navbar a:hover {
+    color: var(--ff-text);
+}
+
+.ff-cart-icon {
+    position: relative;
+    color: var(--ff-text);
+}
+
+.ff-icon-lg {
+    font-size: 24px;
+}
+
+.ff-cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: var(--ff-accent);
+    color: var(--ff-text);
+    font-size: 10px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+}
+
+/* ---------- Bottoni ---------- */
+.btn-ff-primary {
+    background-color: var(--ff-accent);
+    color: var(--ff-text);
+    border: none;
+    padding: 10px 22px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.btn-ff-primary:hover {
+    background-color: var(--ff-accent-hover);
+    color: var(--ff-text);
+}
+
+.btn-ff-outline {
+    background: transparent;
+    color: var(--ff-text);
+    border: 1px solid rgba(245, 241, 234, 0.25);
+    padding: 10px 22px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.btn-ff-outline:hover {
+    border-color: var(--ff-text);
+    color: var(--ff-text);
+}
+
+/* ---------- Card ristorante / piatto ---------- */
+.ff-card {
+    background-color: var(--ff-surface);
+    border-radius: var(--ff-radius);
+    overflow: hidden;
+    border: none;
+}
+
+.ff-card-img {
+    height: 130px;
+    background-color: var(--ff-surface-alt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ff-text-muted);
+    font-size: 28px;
+    background-size: cover;
+    background-position: center;
+}
+
+.ff-card-body {
+    padding: 14px;
+}
+
+.ff-card-title {
+    color: var(--ff-text);
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.ff-card-price {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ff-text-muted);
+    font-size: 13px;
+}
+
+/* ---------- Tab categorie ---------- */
+.ff-tab {
+    display: inline-block;
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: 16px;
+    color: var(--ff-text-muted);
+    cursor: pointer;
+    margin-right: 8px;
+    border: none;
+    background: transparent;
+}
+
+.ff-tab.active {
+    background-color: var(--ff-accent);
+    color: var(--ff-text);
+    font-weight: 500;
+}
+
+/* ---------- Scontrino (carrello) ---------- */
+.ff-receipt {
+    background-color: var(--ff-paper);
+    color: #1C1B19;
+    padding: 24px 20px 20px;
+    clip-path: polygon(0% 3%, 5% 0%, 9% 5%, 14% 1%, 19% 4%, 25% 0%, 31% 5%, 37% 2%, 43% 6%, 49% 0%, 55% 4%, 61% 1%, 67% 5%, 73% 2%, 79% 6%, 85% 1%, 91% 4%, 96% 0%, 100% 3%, 100% 100%, 0% 100%);
+    max-width: 340px;
+    margin: 0 auto;
+}
+
+.ff-receipt-title {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 14px;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.ff-receipt-divider {
+    border-top: 1px dashed #1C1B19;
+    margin: 10px 0;
+}
+
+.ff-receipt-line {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.ff-receipt-total {
+    font-weight: 500;
+    font-size: 15px;
+}
+
+/* ---------- Badge stato ---------- */
+.ff-badge-success {
+    background-color: rgba(76, 122, 61, 0.2);
+    color: #8FCB6E;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.ff-badge-danger {
+    background-color: rgba(230, 57, 40, 0.2);
+    color: #F0857A;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.ff-badge-warning {
+    background-color: rgba(242, 169, 59, 0.2);
+    color: var(--ff-secondary);
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.ff-badge-neutral {
+    background-color: rgba(245, 241, 234, 0.1);
+    color: var(--ff-text-muted);
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+
+/* ---------- Form ---------- */
+.ff-form-control {
+    background-color: var(--ff-surface);
+    border: 1px solid rgba(245, 241, 234, 0.15);
+    color: var(--ff-text);
+    border-radius: 4px;
+    padding: 10px 12px;
+}
+
+.ff-form-control:focus {
+    background-color: var(--ff-surface);
+    border-color: var(--ff-accent);
+    color: var(--ff-text);
+    box-shadow: none;
+}
+
+.ff-form-control::placeholder {
+    color: var(--ff-text-muted);
+}
+
+
+#ff-toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 2000;
+}
+
+.ff-toast {
+    background: #1C1B19;
+    color: var(--ff-text);
+    border: 1px solid rgba(245, 241, 234, 0.15);
+    border-left: 3px solid var(--ff-secondary);
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    max-width: 320px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.ff-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ff-toast-success { border-left-color: var(--ff-success); }
+.ff-toast-error { border-left-color: var(--ff-accent); }
+
+/* ---------- Categorie rapide home (più grandi, occupano tutta la riga) ---------- */
+.ff-quick-category {
+    flex: 1 1 0;
+    min-width: 110px;
+    text-align: center;
+    padding: 10px 10px; /* era 16px 10px */
+    border-radius: 10px;
+    background-color: var(--ff-surface);
+    color: var(--ff-text-muted);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px; /* era 6px */
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ff-quick-category .ff-quick-icon {
+    font-size: 20px; /* era 26px */
+}
+
+.ff-quick-category:hover {
+    background-color: var(--ff-surface-alt);
+    color: var(--ff-text);
+}
+
+.ff-quick-category.active {
+    background-color: var(--ff-secondary);
+    color: #1C1B19;
+}
+
+
+/* ---------- Ricerca compatta in navbar ---------- */
+.ff-navbar-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ff-surface);
+    border: 1px solid rgba(245, 241, 234, 0.12);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.ff-navbar-search input {
+    background: transparent;
+    border: none;
+    color: var(--ff-text);
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+}
+
+.ff-navbar-search input::placeholder {
+    color: var(--ff-text-muted);
+}
+
+.ff-filter-toggle {
+    color: var(--ff-text-muted);
+    background: transparent;
+    border: none;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ff-filter-toggle:hover, .ff-filter-toggle.active {
+    color: var(--ff-text);
+}
+
+/* ---------- Tab bar inferiore (solo mobile) ---------- */
+#ff-tabbar {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    #ff-tabbar {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--ff-bg);
+        border-top: 1px solid rgba(245, 241, 234, 0.08);
+        padding: 8px 0;
+        z-index: 1000;
+    }
+
+    body {
+        padding-bottom: 60px;
+    }
+
+    /* Su mobile la ricerca in navbar lascia spazio: nascondiamo il testo del logo per non affollare */
+    .ff-navbar .ff-logo span.logo-text {
+        display: none;
+    }
+}
+
+.ff-tabbar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--ff-text-muted);
+    text-decoration: none;
+    font-size: 10px;
+}
+
+.ff-tabbar-item.active {
+    color: var(--ff-accent);
+}
+
+.ff-tabbar-item i {
+    font-size: 20px;
+}
+
+@media (max-width: 768px) {
+    #navbar-right-actions {
+        display: none !important;
+    }
+}
+
+.ff-restaurant-selector-bar {
+    background-color: rgba(245, 241, 234, 0.03);
+    border: 1px solid rgba(245, 241, 234, 0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.ff-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: rgba(245, 241, 234, 0.06);
+    border: 1px solid rgba(245, 241, 234, 0.12);
+    color: var(--ff-text);
+    padding: 8px 36px 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23F5F1EA' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ff-select:hover {
+    border-color: rgba(245, 241, 234, 0.25);
+}
+
+.ff-select:focus {
+    outline: none;
+    border-color: var(--ff-primary);
+}
+
+.ff-restaurant-selector-bar {
+    background-color: rgba(245, 241, 234, 0.03);
+    border: 1px solid rgba(245, 241, 234, 0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.ff-dropdown {
+    position: relative;
+}
+
+.ff-dropdown-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(245, 241, 234, 0.06);
+    border: 1px solid rgba(245, 241, 234, 0.12);
+    color: var(--ff-text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.ff-dropdown-trigger:hover {
+    border-color: rgba(245, 241, 234, 0.25);
+}
+
+.ff-dropdown-trigger i {
+    font-size: 11px;
+    color: var(--ff-text-muted);
+    transition: transform 0.15s ease;
+}
+
+.ff-dropdown.open .ff-dropdown-trigger i {
+    transform: rotate(180deg);
+}
+
+.ff-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    background-color: var(--ff-surface);
+    border: 1px solid rgba(245, 241, 234, 0.12);
+    border-radius: 8px;
+    padding: 6px;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+
+.ff-dropdown-option {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ff-text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ff-dropdown-option:hover {
+    background-color: rgba(245, 241, 234, 0.08);
+}
+
+.ff-dropdown-option.active {
+    color: var(--ff-secondary);
+    font-weight: 500;
+}
+
+
+.ff-recipe-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--ff-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.ff-recipe-toggle i {
+    transition: transform 0.2s ease;
+}
+
+.ff-recipe-toggle.open i {
+    transform: rotate(180deg);
+}
+
+.ff-recipe-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
+}
+
+.ff-recipe-panel.open {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.ff-recipe-panel-inner {
+    padding-top: 8px;
+    font-size: 12px;
+    color: var(--ff-text-muted);
+    border-top: 1px solid rgba(245, 241, 234, 0.08);
+    margin-top: 8px;
+}
+
+.ff-recipe-panel-inner h6 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ff-text);
+    margin-bottom: 4px;
+    margin-top: 8px;
+}
+
+.ff-recipe-panel-inner h6:first-child {
+    margin-top: 0;
+}

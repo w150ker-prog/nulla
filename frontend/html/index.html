@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastFood — Trova un ristorante</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+</head>
+<body>
+
+    <div id="ff-navbar"></div>
+    
+
+    <div class="container py-4">
+
+        <!-- Hero -->
+        <div class="ff-card p-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="ff-display" style="font-size: 28px; line-height: 1.2;">FAME? IL TUO<br>ORDINE PARTE QUI.</h1>
+                <p class="text-muted" style="color: var(--ff-text-muted) !important; max-width: 420px;">
+                    Il menu vero del ristorante sotto casa tua. Cerca per nome o zona e ordina in pochi click.
+                </p>
+            </div>
+            <svg width="100" height="100" viewBox="0 0 100 100" style="flex-shrink:0;">
+                <circle cx="50" cy="50" r="46" fill="#F2A93B"></circle>
+                <path d="M35 30 L35 55 M30 30 L30 45 M40 30 L40 45 M32 45 L38 45 L36 70 L34 70 Z" stroke="#1C1B19" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+                <path d="M62 30 C58 38 58 46 62 50 L62 70" stroke="#1C1B19" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+            </svg>
+        </div>
+
+
+        <!-- Offerte personalizzate, visibili solo se loggato con una categoria preferita impostata -->
+        <div id="personalized-offers-section" class="mb-4 d-none">
+            <p class="ff-handwritten mb-2" style="font-size: 14px;">scelto apposta per te</p>
+            <h2 class="ff-display mb-3" style="font-size: 16px;">OFFERTE PER TE</h2>
+            <div id="offers-grid" class="row g-3"></div>
+        </div>
+
+        <!-- Ricerca unificata -->
+        <div id="advanced-filters-panel" class="ff-card p-3 mb-4 d-none">
+            <div class="d-flex flex-wrap gap-2 mb-3" id="quick-categories">
+                <button type="button" class="ff-quick-category quick-category-btn active" data-category="">
+                    <span class="ff-quick-icon">🍽️</span>Tutti
+                </button>
+                <button type="button" class="ff-quick-category quick-category-btn" data-category="Dessert">
+                    <span class="ff-quick-icon">🍰</span>Dessert
+                </button>
+                <button type="button" class="ff-quick-category quick-category-btn" data-category="Vegetarian">
+                    <span class="ff-quick-icon">🥗</span>Vegetariano
+                </button>
+                <button type="button" class="ff-quick-category quick-category-btn" data-category="Chicken">
+                    <span class="ff-quick-icon">🍗</span>Pollo
+                </button>
+                <button type="button" class="ff-quick-category quick-category-btn" data-category="Seafood">
+                    <span class="ff-quick-icon">🐟</span>Pesce
+                </button>
+                <button type="button" class="ff-quick-category quick-category-btn" data-category="Pasta">
+                    <span class="ff-quick-icon">🍝</span>Pasta
+                </button>
+            </div>
+
+            <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                    <input type="text" id="filter-ingredient" class="form-control ff-form-control" placeholder="Ingrediente">
+                </div>
+                <div class="col-md-6">
+                    <input type="number" step="0.5" id="filter-maxprice" class="form-control ff-form-control" placeholder="Prezzo massimo piatto (€)">
+                </div>
+            </div>
+
+            <p style="font-size: 12px; color: var(--ff-text-muted);" class="mb-2">Tocca per escludere un allergene:</p>
+            <div id="allergen-chips" class="d-flex flex-wrap gap-2">
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="glutine">Glutine</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="lattosio">Lattosio</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="uova">Uova</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="soia">Soia</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="frutta_a_guscio">Frutta a guscio</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="pesce">Pesce</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="crostacei">Crostacei</button>
+                <button type="button" class="ff-tab allergen-chip active" data-allergen="arachidi">Arachidi</button>
+            </div>
+        </div>
+
+        <!-- Risultati ristoranti -->
+        <div id="restaurants-section">
+            <h2 class="ff-display mb-3" style="font-size: 16px;">RISTORANTI</h2>
+            <div id="restaurants-grid" class="row g-3 mb-4">
+                <p class="text-center" style="color: var(--ff-text-muted);">Caricamento...</p>
+            </div>
+        </div>
+
+        <!-- Risultati piatti -->
+        <div id="dishes-section" class="d-none">
+            <h2 class="ff-display mb-3" style="font-size: 16px;">PIATTI</h2>
+            <div id="dishes-grid" class="row g-3"></div>
+        </div>
+    </div>
+
+    <div id="ff-footer"></div>
+    <div id="ff-tabbar"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/footer.js"></script>
+    <script src="../js/home.js"></script>
+    <script src="../js/dish-search.js"></script>
+
+</body>
+</html>

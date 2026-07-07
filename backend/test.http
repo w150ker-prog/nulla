@@ -1,0 +1,548 @@
+@baseUrl = http://localhost:5000/api
+
+### ============ AUTH ============
+
+### Registra un cliente
+# @name registerClient
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Mario",
+  "lastname": "Rossi",
+  "username": "mariorossi",
+  "email": "mario@test.com",
+  "password": "123456",
+  "address": "Via Roma 1, Milano",
+  "role": "client"
+}
+
+### Registra un ristoratore
+# @name registerOwner
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Luigi",
+  "lastname": "Verdi",
+  "username": "luigiverdi",
+  "email": "luigi@test.com",
+  "password": "123456",
+  "address": "Via Napoli 5, Milano",
+  "role": "restaurant_owner"
+}
+
+### Login cliente
+# @name loginClient
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "mario@test.com",
+  "password": "123456"
+}
+
+### Login ristoratore
+# @name loginOwner
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "luigi@test.com",
+  "password": "123456"
+}
+
+### boh 
+@clientToken = {{loginClient.response.body.token}}
+@ownerToken = {{loginOwner.response.body.token}}
+
+### Dati utente loggato (cliente)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{clientToken}}
+
+### Modifica profilo cliente
+PUT {{baseUrl}}/auth/me
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "address": "Via Milano 10, Milano"
+}
+
+### Cambio password
+PUT {{baseUrl}}/auth/me/password
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "123456",
+  "newPassword": "654321"
+}
+
+
+### ============ RESTAURANT ============
+
+### Crea ristorante (owner)
+# @name createRestaurant
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "name": "Trattoria Luigi",
+  "address": "Via Napoli 5, Milano",
+  "phone": "0212345678",
+  "vatNumber": "12345678901"
+}
+###
+@restaurantId = {{createRestaurant.response.body.restaurant._id}}
+
+### Il mio ristorante
+GET {{baseUrl}}/restaurants/me
+Authorization: Bearer {{ownerToken}}
+
+### Modifica il mio ristorante
+PUT {{baseUrl}}/restaurants/me
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "phone": "0299999999"
+}
+
+### Ricerca pubblica per nome
+GET {{baseUrl}}/restaurants?name=Luigi
+
+### Ricerca pubblica per indirizzo
+GET {{baseUrl}}/restaurants?address=Milano
+
+### Dettaglio ristorante per id
+GET {{baseUrl}}/restaurants/{{restaurantId}}
+
+
+### ============ MENU ============
+
+### Ricerca nel catalogo Meal (per trovare un mealId da aggiungere)
+# @name searchCatalog
+GET {{baseUrl}}/menu/catalog?name=chicken
+
+@mealId = {{searchCatalog.response.body.meals.0._id}}
+
+### Ricerca catalogo per categoria
+GET {{baseUrl}}/menu/catalog?category=Dessert
+
+### Ricerca catalogo per ingrediente
+GET {{baseUrl}}/menu/catalog?ingredient=garlic
+
+### Aggiungi piatto dal catalogo al menu
+# @name addFromCatalog
+POST {{baseUrl}}/menu
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "mealId": "{{mealId}}",
+  "price": 8.50
+}
+###
+@menuItemId = {{addFromCatalog.response.body.menuItem._id}}
+
+### Prova ad aggiungere lo stesso piatto due volte (deve dare errore 400)
+POST {{baseUrl}}/menu
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "mealId": "{{mealId}}",
+  "price": 9.00
+}
+
+### Aggiungi piatto custom con foto (multipart)
+### ATTENZIONE: sostituisci il percorso del file con uno reale sul tuo PC
+POST {{baseUrl}}/menu/custom
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
+
+------WebKitFormBoundary
+Content-Disposition: form-data; name="name"
+
+Pizza Speciale
+------WebKitFormBoundary
+Content-Disposition: form-data; name="category"
+
+Pizza
+------WebKitFormBoundary
+Content-Disposition: form-data; name="price"
+
+9.90
+------WebKitFormBoundary
+Content-Disposition: form-data; name="ingredients"
+
+pomodoro, mozzarella, funghi
+------WebKitFormBoundary
+Content-Disposition: form-data; name="photo"; filename="pizza.jpg"
+Content-Type: image/jpeg
+
+< /home/walker/Desktop/pizza.jpg
+------WebKitFormBoundary--
+
+### Menu pubblico del ristorante
+GET {{baseUrl}}/menu/restaurant/{{restaurantId}}
+
+### Menu filtrato per categoria e prezzo massimo
+GET {{baseUrl}}/menu/restaurant/{{restaurantId}}?category=Pizza&maxPrice=10
+
+### Modifica un piatto del menu (prezzo e disponibilità)
+PUT {{baseUrl}}/menu/{{menuItemId}}
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "price": 7.90,
+  "available": true
+}
+
+### Nascondi un piatto dal menu (senza cancellarlo)
+PUT {{baseUrl}}/menu/{{menuItemId}}
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "available": false
+}
+
+### Elimina un piatto dal menu
+DELETE {{baseUrl}}/menu/{{menuItemId}}
+Authorization: Bearer {{ownerToken}}
+
+
+### ============ CASI D'ERRORE DA VERIFICARE ============
+
+### Cliente prova a creare un ristorante (deve dare 403)
+POST {{baseUrl}}/restaurants
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "name": "Ristorante Abusivo",
+  "address": "Via Test 1",
+  "phone": "0200000000",
+  "vatNumber": "99999999999"
+}
+
+### Cliente prova ad aggiungere un piatto al menu (deve dare 403)
+POST {{baseUrl}}/menu
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "mealId": "{{mealId}}",
+  "price": 5.00
+}
+
+### Rotta protetta senza token (deve dare 401)
+GET {{baseUrl}}/auth/me
+
+### Login con password sbagliata (deve dare 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "mario@test.com",
+  "password": "passwordsbagliata"
+}
+
+### ============ ORDERS ============
+
+### Piatto dedicato agli order test (dal catalogo)
+# @name searchForOrders1
+GET {{baseUrl}}/menu/catalog?name=chicken
+
+###
+
+@orderMealId1 = {{searchForOrders1.response.body.meals.0._id}}
+
+### Aggiungi primo piatto per i test ordini
+# @name addOrderMenuItem1
+POST {{baseUrl}}/menu
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "mealId": "{{orderMealId1}}",
+  "price": 8.50
+}
+
+###
+
+@orderMenuItemId1 = {{addOrderMenuItem1.response.body.menuItem._id}}
+
+### Secondo piatto per i test ordini
+# @name searchForOrders2
+GET {{baseUrl}}/menu/catalog?category=Dessert
+
+###
+
+@orderMealId2 = {{searchForOrders2.response.body.meals.0._id}}
+
+### Aggiungi secondo piatto per i test ordini
+# @name addOrderMenuItem2
+POST {{baseUrl}}/menu
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "mealId": "{{orderMealId2}}",
+  "price": 5.50
+}
+
+###
+
+@orderMenuItemId2 = {{addOrderMenuItem2.response.body.menuItem._id}}
+
+### Crea ordine con RITIRO in ristorante
+# @name createPickupOrder
+POST {{baseUrl}}/orders
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "items": [
+    { "menuItemId": "{{orderMenuItemId1}}", "quantity": 2 },
+    { "menuItemId": "{{orderMenuItemId2}}", "quantity": 1 }
+  ],
+  "deliveryType": "ritiro"
+}
+
+###
+
+@pickupOrderId = {{createPickupOrder.response.body.order._id}}
+
+### Crea ordine con CONSEGNA A DOMICILIO (2 persone, obbligatorio)
+# @name createDeliveryOrder
+POST {{baseUrl}}/orders
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "items": [
+    { "menuItemId": "{{orderMenuItemId1}}", "quantity": 1 }
+  ],
+  "deliveryType": "domicilio",
+  "numberOfPeople": 2,
+  "deliveryAddress": "Piazza Duomo, Milano, Italia"
+}
+
+###
+
+@deliveryOrderId = {{createDeliveryOrder.response.body.order._id}}
+
+### Prova consegna a domicilio con 1 sola persona (deve dare 400)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "items": [
+    { "menuItemId": "{{orderMenuItemId1}}", "quantity": 1 }
+  ],
+  "deliveryType": "domicilio",
+  "numberOfPeople": 1,
+  "deliveryAddress": "Piazza Duomo, Milano, Italia"
+}
+
+### I miei ordini (cliente)
+GET {{baseUrl}}/orders/me
+Authorization: Bearer {{clientToken}}
+
+### Ordini del ristorante (owner)
+GET {{baseUrl}}/orders/restaurant
+Authorization: Bearer {{ownerToken}}
+
+### Ordini del ristorante filtrati per stato
+GET {{baseUrl}}/orders/restaurant?status=ordinato
+Authorization: Bearer {{ownerToken}}
+
+### Tempo di attesa per l'ordine ritiro
+GET {{baseUrl}}/orders/{{pickupOrderId}}/wait-time
+Authorization: Bearer {{clientToken}}
+
+### Tempo di attesa su ordine domicilio
+GET {{baseUrl}}/orders/{{deliveryOrderId}}/wait-time
+Authorization: Bearer {{clientToken}}
+
+### Ristoratore avanza ordine RITIRO: ordinato -> in_preparazione
+PUT {{baseUrl}}/orders/{{pickupOrderId}}/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "status": "in_preparazione"
+}
+
+### Ristoratore segnala pronto: in_preparazione -> consegnato (salta in_consegna, come da PDF)
+PUT {{baseUrl}}/orders/{{pickupOrderId}}/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "status": "consegnato"
+}
+
+### Prova transizione non valida: consegnato -> in_preparazione (deve dare 400)
+PUT {{baseUrl}}/orders/{{pickupOrderId}}/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "status": "in_preparazione"
+}
+
+### Ristoratore avanza ordine DOMICILIO: ordinato -> in_preparazione
+PUT {{baseUrl}}/orders/{{deliveryOrderId}}/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "status": "in_preparazione"
+}
+
+### Ristoratore avanza: in_preparazione -> in_consegna
+PUT {{baseUrl}}/orders/{{deliveryOrderId}}/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "status": "in_consegna"
+}
+
+### Cliente conferma ricezione ordine (in_consegna -> consegnato)
+PUT {{baseUrl}}/orders/{{deliveryOrderId}}/delivered
+Authorization: Bearer {{clientToken}}
+
+### Cliente prova a modificare lo stato di un ordine (deve dare 403)
+PUT {{baseUrl}}/orders/{{pickupOrderId}}/status
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "status": "in_preparazione"
+}
+
+### Ordine con carrello vuoto (deve dare 400)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "items": [],
+  "deliveryType": "ritiro"
+}
+
+### Ordine con piatto inesistente/non disponibile (deve dare 404)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": "{{restaurantId}}",
+  "items": [
+    { "menuItemId": "000000000000000000000000", "quantity": 1 }
+  ],
+  "deliveryType": "ritiro"
+}
+
+
+### ============ RICERCHE AVANZATE ============
+
+### Aggiungi allergeni a un piatto esistente (per poter testare l'esclusione dopo)
+PUT {{baseUrl}}/menu/{{orderMenuItemId1}}
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "allergens": ["glutine", "lattosio"]
+}
+
+### Ricerca piatti per nome (cross-ristorante)
+GET {{baseUrl}}/menu/search?name=chicken
+
+### Ricerca piatti per ingrediente
+GET {{baseUrl}}/menu/search?ingredient=garlic
+
+### Ricerca piatti per categoria e prezzo massimo
+GET {{baseUrl}}/menu/search?category=Dessert&maxPrice=10
+
+### Ricerca piatti escludendo chi contiene glutine e lattosio
+### Il piatto appena modificato (orderMenuItemId1) NON deve comparire nei risultati
+GET {{baseUrl}}/menu/search?excludeAllergens=glutine,lattosio
+
+### Verifica: senza esclusione, il piatto compare di nuovo
+GET {{baseUrl}}/menu/search?name=chicken
+
+### Ricerca ristoranti che offrono un certo piatto per nome
+GET {{baseUrl}}/restaurants/by-meal?name=chicken
+
+### Ricerca ristoranti per piatto inesistente (deve dare count: 0, non errore)
+GET {{baseUrl}}/restaurants/by-meal?name=piattoinventatoxyz
+
+### Ricerca ristoranti per piatto senza parametro name (deve dare 400)
+GET {{baseUrl}}/restaurants/by-meal
+
+
+### ============ STATISTICHE RISTORANTE ============
+
+### Statistiche del proprio ristorante (deve avere almeno un ordine "consegnato" dai test precedenti)
+GET {{baseUrl}}/orders/restaurant/stats
+Authorization: Bearer {{ownerToken}}
+
+### Un cliente prova ad accedere alle statistiche (deve dare 403)
+GET {{baseUrl}}/orders/restaurant/stats
+Authorization: Bearer {{clientToken}}
+
+### Accesso senza token (deve dare 401)
+GET {{baseUrl}}/orders/restaurant/stats
+
+
+
+
+
+### ============ TEST includeUnavailable ============
+
+### Nascondi un piatto (usa un menuItemId esistente, es. orderMenuItemId1)
+PUT {{baseUrl}}/menu/{{orderMenuItemId1}}
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "available": false
+}
+
+### Vista PUBBLICA (senza token) - il piatto nascosto NON deve comparire
+GET {{baseUrl}}/menu/restaurant/{{restaurantId}}
+
+### Vista PUBBLICA con includeUnavailable=true ma SENZA token - deve comunque NON comparire
+### (perché senza token non sei riconosciuto come proprietario)
+GET {{baseUrl}}/menu/restaurant/{{restaurantId}}?includeUnavailable=true
+
+### Vista con token del CLIENTE (non proprietario) + includeUnavailable=true - NON deve comparire
+### (perché sei autenticato ma non sei il proprietario di questo ristorante)
+GET {{baseUrl}}/menu/restaurant/{{restaurantId}}?includeUnavailable=true
+Authorization: Bearer {{clientToken}}
+
+### Vista con token del RISTORATORE proprietario + includeUnavailable=true - QUESTO deve mostrarlo
+GET {{baseUrl}}/menu/restaurant/{{restaurantId}}?includeUnavailable=true
+Authorization: Bearer {{ownerToken}}
+
+### Riporta il piatto disponibile per non sporcare i test successivi
+PUT {{baseUrl}}/menu/{{orderMenuItemId1}}
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "available": true
+}
